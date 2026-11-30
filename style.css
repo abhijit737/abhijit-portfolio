@@ -2410,6 +2410,32 @@ select.form-input option {
     padding: 0 1rem !important;
   }
 
+  /* Mobile Navbar Actions Optimization - stops social buttons cutting off right edge */
+  .nav-actions {
+    gap: 0.42rem !important;
+  }
+
+  .nav-actions .social-icon-btn {
+    display: none !important; /* Hide GitHub/LinkedIn in tight header row; available in mobile nav drawer & footer */
+  }
+
+  .badge-3d-mode {
+    padding: 0.28rem 0.55rem !important;
+    font-size: 0.7rem !important;
+    gap: 0.25rem !important;
+  }
+
+  /* Clear foreground text readability against 3D space backdrop */
+  .hero-title,
+  .hero-description,
+  .hero-badge,
+  .hero-typewriter-container,
+  .name-pronounce-wrapper {
+    position: relative !important;
+    z-index: 5 !important;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95), 0 0 25px rgba(5, 9, 18, 0.9) !important;
+  }
+
   .hero-badge {
     max-width: 100% !important;
     white-space: normal !important;

@@ -1286,54 +1286,58 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  // Dedicated Alpha Male Voice Selector (User requested: "voice alpha male cha thev... indian accent mdhe thev indian male 30 years old cha thev")
+  // Dedicated Alpha Male Voice Selector (Senior Indian Tech Architect, 30yo masculine tone)
   function getMaleVoice(voices) {
     if (!voices || !voices.length) return null;
 
+    // Strict female filter: exclude known female voices on Android, iOS, Windows, Mac
     const femaleKeywords = [
       'female', 'woman', 'girl', 'zira', 'jenny', 'samantha', 'heera', 'neerja',
       'victoria', 'susan', 'kavya', 'aria', 'catherine', 'hazel', 'linda', 'anna',
-      'veena', 'priya', 'ananya', 'aditi', 'kalpana', 'deepa', 'shruti', 'sonia'
-    ];
-    const indianMaleNames = [
-      'ravi', 'prabhat', 'madhur', 'aarav', 'karan', 'manish', 'anil', 'raj',
-      'arjun', 'rahul', 'amit', 'vikram', 'dev', 'sanjay', 'rohit', 'ajay', 'sachin'
-    ];
-    const matureMaleNames = [
-      'david', 'mark', 'guy', 'christopher', 'eric', 'ryan', 'brian', 'george',
-      'richard', 'james', 'thomas', 'steffan', 'charles', 'male', 'man'
+      'veena', 'priya', 'ananya', 'aditi', 'kalpana', 'deepa', 'shruti', 'sonia',
+      'google english (india)', 'en-in-x-cxx', 'en-in-x-iom-network', 'en-in-x-ahp', 'en-in-x-dfz'
     ];
 
-    // Priority 1: Explicit Indian Male Voice (e.g., Ravi, Prabhat, Madhur)
+    const indianMaleKeywords = [
+      'ravi', 'prabhat', 'madhur', 'karan', 'manish', 'aarav', 'anil', 'raj',
+      'arjun', 'rahul', 'amit', 'vikram', 'sanjay', 'rohit', 'sachin', 'rishi',
+      'en-in-x-ene#male', 'en-in-x-cxx#male', 'en-in-x-iom#male'
+    ];
+
+    const executiveMaleKeywords = [
+      'google uk english male', 'google us english male', 'en-us-x-sfg#male',
+      'en-us-x-tpd#male', 'en-gb-x-rjs#male', 'en-au-x-afh#male',
+      'microsoft david', 'microsoft mark', 'microsoft guy', 'microsoft george',
+      'alex', 'daniel', 'oliver', 'arthur'
+    ];
+
+    // Priority 1: Explicit Indian Male Voice (e.g. Ravi, Prabhat, Madhur, en-in-x-ene#male)
     const exactIndianMale = voices.find(v => {
       const name = v.name.toLowerCase();
       const lang = (v.lang || '').toLowerCase();
       const isIndian = lang.includes('in') || lang.includes('hi') || name.includes('india');
-      const isNamed = indianMaleNames.some(m => name.includes(m));
+      const hasMaleName = indianMaleKeywords.some(m => name.includes(m));
       const notFemale = !femaleKeywords.some(f => name.includes(f));
-      return isIndian && isNamed && notFemale;
+      return (isIndian && hasMaleName && notFemale) || (isIndian && name.includes('male') && notFemale);
     });
     if (exactIndianMale) return exactIndianMale;
 
-    // Priority 2: Any Indian English/Hindi voice that is not female
-    const anyIndianMale = voices.find(v => {
-      const name = v.name.toLowerCase();
-      const lang = (v.lang || '').toLowerCase();
-      const isIndian = lang.includes('in') || lang.includes('hi') || name.includes('india');
-      const notFemale = !femaleKeywords.some(f => name.includes(f));
-      return isIndian && notFemale;
-    });
-    if (anyIndianMale) return anyIndianMale;
-
-    // Priority 3: Deep Alpha Male Voice (e.g. Microsoft David, Microsoft Mark)
+    // Priority 2: Executive mature English male voice (Google UK/US Male, Microsoft David/Mark/Guy, Alex, Daniel)
     const deepMale = voices.find(v => {
       const name = v.name.toLowerCase();
-      const lang = (v.lang || '').toLowerCase();
-      const isMale = matureMaleNames.some(m => name.includes(m));
+      const isExecMale = executiveMaleKeywords.some(m => name.includes(m));
       const notFemale = !femaleKeywords.some(f => name.includes(f));
-      return lang.startsWith('en') && isMale && notFemale;
+      return isExecMale && notFemale;
     });
     if (deepMale) return deepMale;
+
+    // Priority 3: Any English voice with explicit 'male' in name and not in female list
+    const anyMale = voices.find(v => {
+      const name = v.name.toLowerCase();
+      const lang = (v.lang || '').toLowerCase();
+      return lang.startsWith('en') && name.includes('male') && !femaleKeywords.some(f => name.includes(f));
+    });
+    if (anyMale) return anyMale;
 
     // Priority 4: Any non-female English voice
     const nonFemale = voices.find(v => {
@@ -1448,14 +1452,19 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
-      const spokenText = "Hello, I am Abhijit Moh-ray. Full Stack Software Engineer with 4.5 years of professional and 7 years of personal experience in providing digital solutions to customers. Please check below projects and my contribution in it.";
+      const spokenText = "Hello, I am Abhijit Moh-ray. Full Stack and Mobile Software Engineer with 4.5 years of professional and 7 years of personal experience in providing digital solutions to customers, including MyFlemingo and MoreOn Organics. Please check my projects below.";
       const utterance = new SpeechSynthesisUtterance(spokenText);
-      utterance.lang = 'en-IN';
-      utterance.rate = 0.88;
-      utterance.pitch = 0.78;
       const voices = window.speechSynthesis.getVoices();
       const maleVoice = getMaleVoice(voices);
-      if (maleVoice) utterance.voice = maleVoice;
+      if (maleVoice) {
+        utterance.voice = maleVoice;
+        utterance.lang = maleVoice.lang || 'en-US'; // Must match voice to prevent Android falling back to female child
+      } else {
+        utterance.lang = 'en-US';
+      }
+      utterance.rate = 0.95;   // Natural executive pacing
+      utterance.pitch = 0.98;  // Natural adult masculine resonance (no pitch distortion into squeaky child)
+      utterance.volume = 1.0;
 
       const nameBtn = document.getElementById('play-name-audio');
       if (nameBtn) {
@@ -1463,6 +1472,32 @@ document.addEventListener('DOMContentLoaded', () => {
         utterance.onend = () => nameBtn.classList.remove('playing');
         utterance.onerror = () => nameBtn.classList.remove('playing');
       }
+      window.speechSynthesis.speak(utterance);
+    } catch (e) {}
+  }
+
+  // AI Voice Synthesizer with Mature Male Pitch & Pacing
+  function speakSpecialVoice(text) {
+    if (!soundEnabled) return;
+    if (isIntroAudioPlaying) return;
+    if (!('speechSynthesis' in window) || !text) return;
+    try {
+      window.speechSynthesis.cancel();
+      const spoken = text
+        .replace(/\bAbhijit More\b/gi, 'Abhijit Moh-ray')
+        .replace(/\bMore\b/g, 'Moh-ray');
+      const utterance = new SpeechSynthesisUtterance(spoken);
+      const voices = window.speechSynthesis.getVoices();
+      const maleVoice = getMaleVoice(voices);
+      if (maleVoice) {
+        utterance.voice = maleVoice;
+        utterance.lang = maleVoice.lang || 'en-US';
+      } else {
+        utterance.lang = 'en-US';
+      }
+      utterance.rate = 0.95;
+      utterance.pitch = 0.98;
+      utterance.volume = 1.0;
       window.speechSynthesis.speak(utterance);
     } catch (e) {}
   }
