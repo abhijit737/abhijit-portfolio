@@ -1,11 +1,11 @@
-# Abhijit More | Interactive 3D Portfolio
+# Abhijit More | Portfolio
 
 **Senior Software Engineer & Mobile App Developer**  
 .NET Developer · Mobile App Developer · Problem Solver
 
 I build web and mobile applications with modern technologies and enjoy solving practical problems through software.
 
-## Interactive 3D Features
+## Interactive Features
 
 ### Three.js WebGL Background
 
