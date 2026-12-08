@@ -2416,7 +2416,7 @@ select.form-input option {
   }
 
   .nav-actions .social-icon-btn {
-    display: none !important; /* Hide GitHub/LinkedIn in tight header row; available in mobile nav drawer & footer */
+    display: none !important; /* Hide GitHub icon in tight header row; available in mobile nav drawer & footer */
   }
 
   .badge-3d-mode {
